@@ -116,6 +116,7 @@
           </a>
 
           <th:block th:with="isLocked=${project.status.toString() == 'COMPLETED' or project.status.toString() == 'CANCELLED'},
+                   canHardDelete=${project.status.toString() == 'PLANNING'},
                    editUrl=@{/admin/projects/edit/{id}(id=${project.id})}">
 
             <a th:href="${isLocked} ? null : ${editUrl}"
@@ -129,10 +130,11 @@
               <button type="submit"
                       class="btn-icon btn-delete"
                       th:disabled="${isLocked}"
-                      th:title="${isLocked ? 'Cannot delete completed or cancelled project' : 'Delete'}"
+                      th:title="${isLocked ? 'Cannot delete completed or cancelled project' : (canHardDelete ? 'Delete permanently' : 'Cancel project')}"
                       th:style="${isLocked ? 'opacity: 0.3; cursor: not-allowed;' : ''}"
                       th:data-project-name="${project.name}"
-                      onclick="return confirm('Bạn có chắc chắn muốn huỷ dự án \'' + this.getAttribute('data-project-name') + '\' không? Hành động này sẽ vô hiệu hoá các thành viên.');">
+                      th:data-can-hard-delete="${canHardDelete}"
+                      onclick="return confirmDelete(this);">
                 <i class="fas fa-trash"></i>
               </button>
             </form>
@@ -161,6 +163,24 @@
   </div>
 
 </section>
+
+<th:block layout:fragment="scripts">
+<script th:inline="javascript">
+  function confirmDelete(button) {
+    const projectName = button.getAttribute('data-project-name');
+    const canHardDelete = button.getAttribute('data-can-hard-delete') === 'true';
+    
+    let message;
+    if (canHardDelete) {
+      message = `Bạn có chắc chắn muốn XÓA VĨNH VIỄN dự án '${projectName}' không?\n\nDự án đang ở trạng thái PLANNING nên sẽ bị xóa hoàn toàn khỏi hệ thống.`;
+    } else {
+      message = `Bạn có chắc chắn muốn HUỶ dự án '${projectName}' không?\n\nDự án sẽ được đánh dấu là đã huỷ và các thành viên sẽ bị vô hiệu hoá.`;
+    }
+    
+    return confirm(message);
+  }
+</script>
+</th:block>
 
 </body>
 </html>

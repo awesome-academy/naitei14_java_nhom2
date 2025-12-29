@@ -17,5 +17,7 @@ public interface ProjectService {
     ProjectDTO updateProject(Long id, UpdateProjectRequest request);
     UpdateProjectRequest getUpdateProjectRequest(Long id);
     void cancelProject(Long id);
+    void deleteProject(Long id);
+    boolean canHardDelete(Long id);
     void updateAllProjectStatuses();
 }

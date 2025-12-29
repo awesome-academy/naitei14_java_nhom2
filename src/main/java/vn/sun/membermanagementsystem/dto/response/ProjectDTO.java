@@ -23,4 +23,6 @@ public class ProjectDTO {
     private String teamName;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private int memberCount;
+    private int leaderCount;
 }

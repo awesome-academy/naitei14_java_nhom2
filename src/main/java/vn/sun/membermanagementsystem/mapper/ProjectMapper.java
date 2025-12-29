@@ -21,6 +21,8 @@ public interface ProjectMapper {
     @Mapping(source = "team.id", target = "teamId")
     @Mapping(source = "team.name", target = "teamName")
     @Mapping(source = "status", target = "status", qualifiedByName = "statusToString")
+    @Mapping(target = "memberCount", expression = "java(project.getProjectMembers() != null ? project.getProjectMembers().size() : 0)")
+    @Mapping(target = "leaderCount", expression = "java(project.getLeadershipHistory() != null ? project.getLeadershipHistory().size() : 0)")
     ProjectDTO toDTO(Project project);
 
     @IterableMapping(qualifiedByName = "toBasicDTO")
@@ -32,6 +34,8 @@ public interface ProjectMapper {
     @Mapping(source = "status", target = "status", qualifiedByName = "statusToString")
     @Mapping(source = "projectMembers", target = "members")
     @Mapping(source = "leadershipHistory", target = "leadershipHistory")
+    @Mapping(target = "memberCount", expression = "java(project.getProjectMembers() != null ? project.getProjectMembers().size() : 0)")
+    @Mapping(target = "leaderCount", expression = "java(project.getLeadershipHistory() != null ? project.getLeadershipHistory().size() : 0)")
     ProjectDetailDTO toDetailDTO(Project project);
 
 
