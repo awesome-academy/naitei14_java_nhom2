@@ -170,16 +170,32 @@ public class AdminProjectController {
     @PostMapping("/delete/{id}")
     public String deleteProject(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
-            projectService.cancelProject(id);
-            redirectAttributes.addFlashAttribute("successMessage", "Project has been cancelled successfully.");
+            boolean wasHardDelete = projectService.canHardDelete(id);
+            projectService.deleteProject(id);
+            
+            if (wasHardDelete) {
+                redirectAttributes.addFlashAttribute("successMessage", "Project has been permanently deleted.");
+            } else {
+                redirectAttributes.addFlashAttribute("successMessage", "Project has been cancelled successfully.");
+            }
         } catch (IllegalStateException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         } catch (EntityNotFoundException e) {
             redirectAttributes.addFlashAttribute("errorMessage", "Error: " + e.getMessage());
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "An error occurred while cancelling the project.");
+            redirectAttributes.addFlashAttribute("errorMessage", "An error occurred while deleting the project.");
         }
         return "redirect:/admin/projects";
+    }
+
+    @GetMapping("/api/{id}/can-hard-delete")
+    @ResponseBody
+    public ResponseEntity<Boolean> canHardDelete(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(projectService.canHardDelete(id));
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping("/api/teams/{teamId}/users")

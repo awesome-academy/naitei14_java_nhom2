@@ -186,6 +186,40 @@ public class ProjectServiceImpl implements ProjectService {
         projectRepo.save(project);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean canHardDelete(Long id) {
+        Project project = projectRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Project not found with id: " + id));
+
+        return project.getStatus() == Project.ProjectStatus.PLANNING;
+    }
+
+    @Override
+    @Transactional
+    @LogActivity(action = "DELETE_PROJECT", entityType = "PROJECT", description = "Delete project (hard or soft based on conditions)")
+    public void deleteProject(Long id) {
+        Project project = projectRepo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Project not found with id: " + id));
+
+        if (project.getStatus() == Project.ProjectStatus.COMPLETED ||
+                project.getStatus() == Project.ProjectStatus.CANCELLED) {
+            throw new IllegalStateException("Không thể xoá dự án đã hoàn thành hoặc đã bị huỷ.");
+        }
+
+        if (project.getStatus() == Project.ProjectStatus.PLANNING) {
+            log.info("Hard deleting project ID {} - '{}' (status: PLANNING)", project.getId(), project.getName());
+            projectRepo.delete(project);
+        } else {
+            log.info("Soft deleting (cancelling) project ID {} - '{}' (status: {})", project.getId(), project.getName(), project.getStatus());
+            project.setStatus(Project.ProjectStatus.CANCELLED);
+            project.setDeletedAt(java.time.LocalDateTime.now());
+            leadershipService.endAllLeadership(project);
+            membershipService.removeAllMembers(project);
+            projectRepo.save(project);
+        }
+    }
+
     @Transactional
     @Override
     public void updateAllProjectStatuses() {
